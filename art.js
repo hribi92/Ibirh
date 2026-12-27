@@ -27,7 +27,9 @@ const O=(a,b,r,s=r,q=0)=>x=>{x.beginPath();x.ellipse(a,b,max(.1,r),max(.1,s),q,0
 const L=(w,...p)=>x=>{x.lineWidth=w;x.beginPath();for(let i=0;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.stroke()};
 const Q=(w,a,b,m,n,e,f)=>x=>{x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(m,n,e,f);x.stroke()};
 const all=(...f)=>x=>f.forEach(q=>q(x));
-const tint=(s,c,al=1)=>{const o=mk(s.width,s.height),x=cx(o);x.drawImage(s,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=al;x.fillStyle=c;x.fillRect(0,0,o.width,o.height);return o};
+/* finished pictures live on ordinary canvases, which the graphics chip can keep: the drawing contexts above stay in slow memory */
+const bake=c=>{const o=mk(c.width,c.height);o.getContext('2d').drawImage(c,0,0);return o},baked=v=>v instanceof HTMLCanvasElement?bake(v):Array.isArray(v)?v.map(baked):v&&Object.getPrototypeOf(v)===Object.prototype?Object.fromEntries(Object.entries(v).map(([k,w])=>[k,baked(w)])):v;
+const tint=(s,c,al=1)=>{const o=mk(s.width,s.height),x=o.getContext('2d');x.drawImage(s,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=al;x.fillStyle=c;x.fillRect(0,0,o.width,o.height);return o};
 const flip=s=>{const o=mk(s.width,s.height),x=cx(o);x.scale(-1,1);x.drawImage(s,-s.width,0);return o};
 /* a set holds frames facing right and left, plus hit-flash and frozen copies; w and h are in world units, half the pixels */
 const set=fr=>{const m=f=>fr.map(s=>{const t=f(s);return[t,flip(t)]});return{w:fr[0].width/2,h:fr[0].height/2,n:m(s=>s),hit:m(s=>tint(s,'#ffffff',.92)),ice:m(s=>tint(s,'#86dcff',.6)),k:fr.length}};
@@ -60,5 +62,5 @@ const coin=[7,5,1.6,5].map(r=>{const c=mk(18,18);part(c,'#f0b02e',O(9,9,r,7),{r:
 const heart=(()=>{const c=mk(26,24);part(c,'#e2404c',all(O(8,8,6,6),O(18,8,6,6),P(2.4,10,23.6,10,13,22)),{r:4,k:2});flat(c,'#fff',O(7,6,1.8,1.3,-.6));return ink(c)})();
 /* soft-edged dithered shadow */
 const shade=(()=>{const c=mk(64,28),x=cx(c);for(let y=0;y<28;y++)for(let i=0;i<64;i++){const r=hypot((i-31.5)/32,(y-13.5)/14);if(r+BY[(y&3)*4+(i&3)]*.22<.86){x.fillStyle='rgba(6,9,18,.5)';x.fillRect(i,y,1,1)}}return c})();
-return{mk,tint,noise,eagle,bridge,lava,boom,frostboom,dust,ball,flame,shard,spike,meteor,gem,coin,heart,shade}
+return{mk,tint,baked,noise,eagle,bridge,lava,boom,frostboom,dust,ball,flame,shard,spike,meteor,gem,coin,heart,shade}
 })();
