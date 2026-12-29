@@ -133,7 +133,7 @@ h1,h2,.go,.alt,#cards b,.row b,#picks b,#boss,#hint,#sub,#night button{font-fami
 <div class="ov dark" id="sound" hidden><h2>Sound</h2><div class="list" id="sdl"></div><label id="vl">Music volume <input type="range" id="vol" min="5" max="100"></label><details id="cr"><summary>Credits</summary><p>Music: "Creepy Forest" by Brandon Morris (Augmentality), CC-BY 3.0. "Magical Theme" by remaxim, CC-BY 3.0. "Strings of the dead" arranged for this game from VSCO 2 Community Edition by Versilian Studios, CC0.</p><p>Effects, cut and layered: Brandon Morris, Michel Baradari, spookymodem and the Blender Foundation, CC-BY 3.0. artisticdude, Ljudbank, qubodup, Bart K and Stephan, public domain, by way of OpenGameArt.org and Flare. VSCO 2 Community Edition, CC0.</p><p>Freedoom: Copyright 2001 to 2027, contributors to the Freedoom project. All rights reserved. Used under the BSD licence, which allows redistribution with this notice. The sounds are provided "as is", without any warranty, and the contributors are not liable for any damages. They do not endorse this game.</p></details><button class="go" id="sdx">Done</button></div>
 <div class="ov" id="ad" hidden><h2>Ad goes here</h2><p>There are no ads yet. In the store version a short video would play here.</p><button class="go" id="adx" disabled>Continue</button></div>
 <div class="ov dark" id="paused" hidden><h2>Paused</h2><p id="build"></p><button class="go" id="res">Continue</button><div class="two"><button class="alt" id="bk3">Guide</button><button class="alt" id="snd2">Sound</button></div><button class="alt" id="quit">End run and keep gold</button></div>
-<script>self.SBNet='https://jolly-feather-3eccibirh.hribersek-ales.workers.dev'</script><script src="sheets.js?v=29"></script><script src="sound.js?v=29"></script><script src="art.js?v=29"></script><script src="skins.js?v=29"></script>
+<script>self.SBNet='https://jolly-feather-3eccibirh.hribersek-ales.workers.dev'</script><script src="sheets.js?v=30"></script><script src="sound.js?v=30"></script><script src="art.js?v=30"></script><script src="skins.js?v=30"></script>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d',{alpha:false});
@@ -180,7 +180,7 @@ const EL=['fire','bolt','ice','wind','earth','light','gore','dark','bane'];
 const RUNE={
 fire:['Fire','Charge at them',['You breathe fire where you walk. Kills build heat, which doubles your damage and shields you from a third of theirs','Longer breath, hotter flames',,'Hotter flames, and the dead burst wider','Heat lasts longer and rises to triple damage']],
 bolt:['Lightning','Never stop',['Every few steps calls lightning. Stand still and nothing strikes','Fewer steps for each strike',,'Lightning hits harder and leaps further','Every strike hits twice']],
-ice:['Ice','Freeze and shatter',['Icicles strike the nearest foes by themselves. Two hits slow a foe, the third freezes him, and the next one shatters him. The shards chill those beside him',,,'Shattering hits far harder, and its shards fly wider','Foes who freeze also freeze those beside them']],
+ice:['Ice','Ice spins around you',['Two balls of ice spin around you. Whoever they touch freezes at once, and the next touch shatters him. The shards wound and slow those beside him',,,'Shattering hits far harder, and its shards fly wider','Foes who freeze also freeze those beside them']],
 wind:['Wind','Hit and run',['Letting go hurls you forward, untouchable. Walking throws blades behind you','Sharper blades, thrown faster',,'Blades grow with every foe they pass through','The dash cuts everything it touches to pieces']],
 earth:['Earth','Fight beside your golem',['A stone golem rises to fight for you. Foes turn on him, and close to him you take 30% less damage. Your slam calls him crashing down beside you',,,'Your golem is far tougher and hits 50% harder','One more golem fights for you']],
 light:['Light','Reach the circles',['Sun circles appear nearby. Inside one you heal and burn foes with a great beam. Outside you have only weak sparks','A stronger beam, and circles come sooner',,'All your damage grows by half inside a circle','A second beam']],
@@ -191,7 +191,7 @@ bane:['Plague','Herd them together',['You infect two foes at a time. The sick ar
 const PATH={
 fire:[["Dragon's Breath",'Breath reaches twice as far and wide, but you take 25% more damage',16],['Living Bomb','Burning foes explode and set others alight, but your breath is shorter',17],['Fire Hurler','No more breath: you hurl a slow, heavy fireball at the nearest foe. It bursts among them, and you can keep your distance',41]],
 bolt:[['Stormrunner','Walk 30% faster with twice the lightning, but lose 30% of your health',18],['Thunderhead','Lightning gathers instead of striking, then breaks loose all at once. A slam releases it with 25% more power',19],['Lightning Rod','Every strike falls on the toughest foe in sight with four times the force, but it no longer leaps',42]],
-ice:[['Hailstorm','Twice as many icicles fly at once, but each hits half as hard',20],['Shatter','Shattering one foe bursts every frozen foe nearby in a chain, but icicles fly less often',21],['Ice Spears','Your icicles become spears that pierce a whole line of foes, but fewer fly',43]],
+ice:[['Frozen Moons','Two more ice balls circle farther out, the other way round, but shattering hits weaker','@icm'],['Shatter','Shattering one foe bursts every frozen foe nearby in a chain, but the balls spin slower',21],['Comets','Your slam hurls the balls far out and back, freezing all in their way, but they circle closer to you','@icc']],
 wind:[['Cyclone','Dash twice as far and drag foes along, but blades are weaker',22],['Razor Gale','Throw three blades at once, but your dash is half as long',23],['Whirlwind','Each dash leaves a whirlwind behind that drags foes in and grinds them, but walking throws no blades',44]],
 earth:[['Colossus','Your golem becomes a giant with twice the strength and reach, but he is slow',35],['Stone Legion','Three small, quick golems instead of one, but each is weaker',36],['Boulder Hurler','Your golem hurls boulders that burst among distant foes, but his fists are weaker','@bo2']],
 light:[['Sanctuary','Bigger circles that last and heal three times as much',26],['Crusader','Each new circle you enter unleashes a nova, but circles fade fast',27],['Sunbearer','You carry the circle with you, with a weaker beam. Get hit and it goes dark for five seconds',46]],
@@ -351,12 +351,9 @@ function hit(e,d,el,kx=0,ky=0){if(e.dead||e.type=='king'&&G.phase!='boss')return
  if(el=='fire'&&G.f.wildfire&&e.sick){e.sick=null;FX('boom',{x:e.x,y:e.y,r:22,life:.3});snd('boom',.4,1.2,e.x);area(e.x,e.y,32,(26+G.l.bane*9)*pow(),'arc',60)}
  e.hp-=d;if(e.fl<(e.type=='king'?-.45:-.3))e.fl=.06;const m=e.k.mini?.03:e.k.big?.35:1;if(e.type!='king'){e.vx+=kx*m;e.vy+=ky*m;const v=hypot(e.vx,e.vy);if(v>420){e.vx*=420/v;e.vy*=420/v}}
  if(e.hp<=0){if(e.type=='king'){e.hp=1;G.phase='final';G.shake=8;G.shot=[];G.en.forEach(o=>o!=e&&hit(o,9e9,'arc',rnd(-90,90),-60));snd('roarking',.9,1.1);say(LANDS[G.land].he+' cannot be slain. Walk until your staff is full, then break the bridge!',99);return}die(e,el,kx,ky)}}
-/* frostbite: each icicle bites deeper; the third bite freezes, and the next shatters */
-const bites=e=>e.k.mini||e.type=='king'?6:e.k.big?4:3;
-function chill(e,n=1){if(e.dead||e.fr>0)return;e.nip=(e.nip||0)+n;e.nipT=3.5;const N=bites(e);e.cold=max(e.cold,min(.8,e.nip/N));if(e.nip<N)return;e.nip=0;
- if(e.type=='king'){if(G.phase=='boss'){FX('shards',{x:e.x,y:e.y-10,r:30,life:.35});snd('shatter',.8,.9,e.x);hit(e,shatterHit()*1.3,'ice')}return}freeze(e,2.6+G.l.ice*.2);snd('freeze',.5,1,e.x)}
-function splinter(e){const L=G.l.ice,r=(P1('ice',1)?52:36)+(L>3?12:0),d=(8+L*7)*(L>3?1.6:1)*pow();FX('shards',{x:e.x,y:e.y,r,life:.35});for(const o of G.en)if(!o.dead&&o!=e&&dsq(o.x-e.x,o.y-e.y)<r*r){if(P1('ice',1)&&o.fr>0&&!o.k.mini)o.pop=.09;else{o.hp-=d;o.fl=.05;chill(o)}}}
-function shatter(e,m=1){snd('shatter',.75,1,e.x);burst(e.x,e.y-e.k.h/2,'#dff8ff',8,100);hit(e,shatterHit()*m,'ice');if(!e.dead){splinter(e);e.fr=0;e.nip=0}}
+/* frost: a frozen foe who is touched again bursts, and his shards fly at those beside him */
+function splinter(e){const L=G.l.ice,r=(P1('ice',1)?54:46)+(L>3?6:0),d=(20+L*4.5)*(L>3?1.6:1)*pow();FX('shards',{x:e.x,y:e.y,r,life:.35});for(const o of G.en)if(!o.dead&&o!=e&&dsq(o.x-e.x,o.y-e.y)<r*r){if(P1('ice',1)&&o.fr>0&&!o.k.mini)o.pop=.09;else{o.hp-=d;o.fl=.05;o.cold=max(o.cold,.75)}}}
+function shatter(e,m=1){snd('shatter',.75,1,e.x);burst(e.x,e.y-e.k.h/2,'#dff8ff',8,100);hit(e,shatterHit()*m,'ice');if(!e.dead){splinter(e);e.fr=0}}
 function die(e,el,kx,ky){e.dead=true;G.kills++;streak();if(G.ultT<=0)G.ult=min(1,G.ult+(e.k.big?.06:.019)*(D('wrath')?2:1)*(art('sun')?1.25+.08*art('sun'):1));if(G.kills==2000)earn('candle');if(e.k.mini){{const k={elite:'shroud',witch:'silk',troll:'hide'}[e.type];if(k)earn(k)}const n=(1+G.land)*(1+G.dif);G.emb+=n;SV.emb+=n;save();for(let i=0;i<9;i++)burst(e.x,e.y-14,'#ff9a3d',3,120)}
  if(own('fire')){G.heat=min(1,G.heat+(e.k.big?.25:.1));G.heatT=G.l.fire>4?2.4:1.3}
  if(G.e.blood&&G.kills%3==0)G.hp=min(G.mhp,G.hp+1);
@@ -381,7 +378,7 @@ const slamR=c=>(28+c*62)*(1+G.e.slam*.25)*(G.e.heavy?1.35:1)*(G.stone?P1('earth'
 function release(){const c=G.ch;if(c<.12){G.ch=0;return}
  if(own('wind')&&G.phase!='final'){const d=G.ang,v=300*(P1('wind',0)?1.9:P1('wind',1)?.5:1);G.dash={t:.12+c*.2,vx:cos(d)*v,vy:sin(d)*v*.85,s:new Set};G.inv=max(G.inv,.5+c*.25);snd('dash',.9,1.15-c*.25);if(P1('wind',2))FX('whirl',{x:G.x,y:G.y,life:2.6+(G.l.wind>4?1.4:0),n:0});if(G.f.storm)FX('storm',{x:G.x,y:G.y,life:3.6,n:0});return}if(P1('dark',2)&&c>.25&&G.shd[0]&&G.phase!='final'){const a=G.x,b=G.y,z=34+c*46;G.x+=cos(G.ang)*z;G.y+=sin(G.ang)*z*.85;if(G.phase!='field')G.x=max(-46,min(46,G.x));G.inv=max(G.inv,.6);burst(a,b-12,'#9a92f0',12,80);snd('dash',.6,.8)}slam()}
 function thunder(m){const k=G.store,p=pow();G.store=0;for(let i=0;i<k;i++){const e=near(G.x+rnd(-90,90),G.y+rnd(-90,90),90);if(e){zap(e.x,e.y,null);area(e.x,e.y,32,(28+G.l.bolt*9)*m*p,'bolt',60)}}snd('thunder',1);G.shake=max(G.shake,6)}
-function slam(){const c=G.ch,L=G.l;G.ch=0;const r=slamR(c),top=G.main;let p=pow()*(D('rest')?.65:1)*(G.stone?2:1);G.slamT=.44;
+function slam(){const c=G.ch,L=G.l;G.ch=0;const r=slamR(c),top=G.main;let p=pow()*(D('rest')?.65:1)*(G.stone?2:1);G.slamT=.44;if(P1('ice',2)&&c>.25&&!(G.fling>0))G.fling=1.1;
  if(P1('gore',2)&&c>.3&&G.hp>G.mhp*.15){G.hp-=G.mhp*.1;p*=3;burst(G.x,G.y-12,'#a3120e',26,130)}let sip=0;for(const e of G.en)if(e.sh&&dsq(e.x-G.x,e.y-G.y)<r*r){e.sh=0;burst(e.x,e.y-14,'#b8b0a8',7,90);snd('stone',.4,1.6,e.x)}
  if(c>.95&&art('cinder')){const v=art('cinder'),s=new Set;for(let i=0;i<3;i++){const e=near(G.x,G.y,170,s);if(!e)break;s.add(e);FX('boom',{x:e.x,y:e.y,r:28,life:.35});area(e.x,e.y,34,(50+20*v)*pow(),'fire',120)}snd('boom',.8)}
  const n=area(G.x,G.y,r,(6+c*30)*(1+G.e.slam*.4)*(G.e.heavy?3:1)*p,top,90+c*150,e=>{if(own('fire'))e.burn=2.5;if(own('ice')&&c>.5)freeze(e,1.2);if(own('gore'))sip++;if(e.sick&&!e.dead){const q=e.sick;e.sick=null;hit(e,plague()*q.n*q.t*2,'bane')}});
@@ -414,7 +411,7 @@ function breakBridge(){const b=G.boss;snd('thunder',1,.7);snd('stone',1,.6);snd(
 /* ---------- the elements at work ---------- */
 const breathR=()=>(52+G.l.fire*6)*(P1('fire',0)?1.9:P1('fire',1)?.75:1),breathA=()=>P1('fire',0)?.62:G.l.fire>1?.44:.56;
 /* what a frozen foe suffers when he breaks */
-const shatterHit=()=>(52+G.l.ice*28)*(G.l.ice>3?1.7:1)*pow();
+const shatterHit=()=>(52+G.l.ice*28)*(G.l.ice>3?1.7:1)*(P1('ice',0)?.65:1)*pow();
 /* ---------- the golem: he fights beside you, foes turn on him, and your slam calls him down ---------- */
 const GK={golem:{r:15,h:42,w:34,v:58,reach:34,area:34,hp:1,d:1,cd:1.25},titan:{r:24,h:66,w:54,v:46,reach:50,area:56,hp:2.4,d:1.8,cd:1.7},legion:{r:10,h:28,w:22,v:76,reach:24,area:24,hp:.5,d:.55,cd:.95}};
 const golKind=()=>P1('earth',0)?'titan':P1('earth',1)?'legion':'golem',golMax=()=>G.l.earth?G.stone?(+P1('earth',1)):(P1('earth',1)?3+(G.l.earth>4):1+(G.l.earth>4)):0;
@@ -442,6 +439,7 @@ function golems(dt){const L=G.l.earth,p=pow();if(!L)return;
  G.shot=G.shot.filter(s=>!G.gol.some(q=>!q.jump&&hypot(s.x-q.x,(s.y-q.y+q.K.h*.4))<q.K.r+4&&(q.hp-=s.d*3,q.fl=.08,burst(s.x,s.y,'#c8b48a',5),true)))}
 /* who a foe goes for: you, or a golem standing closer */
 const target=(e,m)=>{let b=null,n=min(m*1.05,95);for(const q of G.gol){if(q.jump)continue;const d=hypot(q.x-e.x,q.y-e.y)-q.K.r;if(d<n){n=d;b=q}}return b};
+const orbs=()=>{const L=G.l.ice,R=(P1('ice',2)?40:44)+L*1.6+(G.fling>0?sin((1-G.fling/1.1)*Math.PI)*105:0),a=G.orb||0,A=[],put=(w,q)=>A.push({x:G.x+cos(w)*q,y:G.y+sin(w)*q*.8,w});put(a,R);put(a+Math.PI,R);if(P1('ice',0)){put(-a*.8,R*1.75);put(Math.PI-a*.8,R*1.75)}return A};
 function cast(dt){const L=G.l,p=pow(),x=G.x,y=G.y,rdy=(k,c)=>{G.cd[k]=(G.cd[k]??.4)-dt;if(G.cd[k]<=0){G.cd[k]=c;return true}};
  // fire: breathe along your path
  if(L.fire){if(G.heatT>0)G.heatT-=dt;else G.heat=max(0,G.heat-dt*.35);const R=breathR(),A=breathA(),ca=cos(G.ang),sa=sin(G.ang);let any=false;const t=rdy('fire',.12);
@@ -449,10 +447,10 @@ function cast(dt){const L=G.l,p=pow(),x=G.x,y=G.y,rdy=(k,c)=>{G.cd[k]=(G.cd[k]??
   G.breath=max(0,min(1,G.breath+(any?dt*8:-dt*5)));}
  // lightning: only your footsteps call it
  if(L.bolt){const need=(L.bolt>1?25:27)*(P1('bolt',0)?.5:1);if(G.step>=need){G.step=0;if(P1('bolt',1)){G.store++;if(G.store>=5+L.bolt)thunder(1.2)}else if(P1('bolt',2)){let b=null;for(const e of G.en)if(!e.dead&&dsq(e.x-x,e.y-y)<25600&&!(e.type=='king'&&G.phase!='boss')&&(!b||e.hp>b.hp))b=e;if(b){zap(b.x,b.y,null);hit(b,(8+L.bolt*2.6)*p*(L.bolt>4?6.4:4)*(L.bolt>3?1.25:1),'bolt');burst(b.x,b.y-b.k.h/2,'#ffe95c',5)}}else for(let i=0;i<(L.bolt>4?2:1);i++){const e=i?some(150):near(x,y,150);if(e)chain(e,3+L.bolt+(L.bolt>3?3:0),((L.bolt>1?10.5:15)+L.bolt*2.5)*p)}}}
- // ice: icicles find the nearest foes, and those already bitten first
- if(L.ice&&rdy('ice',(1.02-L.ice*.055)*(P1('ice',1)?1.25:1))){const spear=P1('ice',2),n=spear?1+(L.ice>3):(2+(L.ice>2)+(L.ice>4))*(P1('ice',0)?2:1),A=[];
-  for(const e of G.en){if(e.dead||e.type=='king'&&G.phase!='boss')continue;const m=hypot(e.x-x,(e.y-y)*1.15);if(m<165)A.push([m-(e.fr>0?30:(e.nip||0)*16),e])}
-  if(!A.length)G.cd.ice=.12;else{A.sort((a,b)=>a[0]-b[0]);snd('blade',.4,1.5);for(let i=0;i<n;i++){const e=A[i%A.length][1],a=atan2(e.y-e.k.h*.35-y+12,e.x-x)+(i>=A.length?rnd(-.5,.5):0);FX('icicle',{x:x+cos(a)*8,y:y-12+sin(a)*6,vx:cos(a)*(spear?330:265),vy:sin(a)*(spear?330:265),life:spear?.75:.9,s:new Set,e:spear?null:e,go:1,sp:spear})}}}
+ // ice: the balls circle, and a slam with Comets flings them out and back
+ if(L.ice){G.orb=(G.orb||0)+dt*4.5*(P1('ice',1)?.92:1)*(G.fling>0?1.7:1);if(G.fling>0)G.fling-=dt;
+  for(const o of orbs())for(const e of G.en){if(e.dead||(e.ot||0)>G.t||e.type=='king'&&G.phase!='boss')continue;const R=(e.type=='king'?26:e.k.r)+13;if(dsq(e.x-o.x,e.y-o.y)>R*R)continue;e.ot=G.t+.4;const big=e.k.mini||e.type=='king';
+   if(e.fr>0&&!e.k.mini)shatter(e);else{hit(e,big?shatterHit()*1.15:(29+L.ice*3)*p,'ice',(e.x-x)*1.2,(e.y-y)*1.2);if(e.dead)continue;if(e.k.mini)e.ot=G.t+.9;freeze(e,2.2+L.ice*.15);snd('freeze',.5,1,e.x)}burst(o.x,o.y-10,'#dff8ff',4,60)}}
  // wind: blades fly out behind you
  if(L.wind&&!P1('wind',2)&&G.moving&&rdy('wind',L.wind>1?.55:.5)){snd('blade',.45);const k=P1('wind',1)?3:1;for(let i=0;i<k;i++){const b=G.ang+Math.PI+(i-(k-1)/2)*.42;FX('gust',{x,y:y-6,vx:cos(b)*150,vy:sin(b)*130,life:1.15,s:new Set,n:0})}}
  golems(dt);
@@ -494,8 +492,6 @@ function stepFx(f,dt){f.t+=dt;const p=pow();
  case'gust':for(const e of G.en)if(!e.dead&&!f.s.has(e)&&dsq(e.x-f.x,e.y-f.y)<860){f.s.add(e);hit(e,((G.l.wind>1?21:29)+G.l.wind*4.8)*(P1('wind',0)?.85:1)*(1+(G.l.wind>3?.3:0)*min(8,f.n++))*p,'wind',f.vx*1.1,f.vy*1.1)}break;
  case'bomb':if(!f.d&&f.t>=f.life){f.d=1;FX('boom',{x:f.x,y:f.y,r:f.r,life:.32});snd(P1('fire',1)?'boom':'ignite',.4,1.15,f.x);const bomb=P1('fire',1);area(f.x,f.y,f.r,(7+G.l.fire*4)*(bomb?1.25:1)*p,'fire',50,o=>{if(bomb)o.burn=2.2})}break;
  case'ball':if(!f.d){const e=G.en.find(e=>!e.dead&&hypot(e.x-f.x,(e.y-e.k.h*.35-f.y))<e.k.r+7);if(e){f.d=1;f.life=0;const L=G.l.fire,R=36+(L>3?10:0);FX('boom',{x:f.x,y:f.y+6,r:R*.8,life:.34});area(f.x,f.y+6,R,(78+L*27)*p*(1+G.heat*(L>4?2:1)),'fire',120,o=>o.burn=2.5);G.shake=max(G.shake,2);snd('boom',.6,1,f.x)}}break;
- case'icicle':{const o=f.e;if(o&&!o.dead){const a=atan2(o.y-o.k.h*.35-f.y,o.x-f.x);f.vx=cos(a)*265;f.vy=sin(a)*265}
-   for(const e of G.en)if(!e.dead&&!f.s.has(e)&&hypot(e.x-f.x,e.y-e.k.h*.35-f.y)<e.k.r+(f.sp?8:5)){f.s.add(e);if(e.fr>0)shatter(e);else{hit(e,(9+G.l.ice*3.4)*(P1('ice',0)?.5:f.sp?1.7:1)*p,'ice',f.vx*.08,f.vy*.08);chill(e)}burst(f.x,f.y,'#bff2ff',3,50);if(!f.sp){f.t=f.life;break}}break}
  case'rush':for(const e of G.en)if(!e.dead&&!f.s.has(e)&&dsq(e.x-f.x,e.y-f.y)<760){f.s.add(e);hit(e,(46+G.l.dark*13)*p,'dark',f.vx*.6,f.vy*.6)}break;
  case'whirl':for(const e of G.en)if(!e.dead&&e.type!='king'){const u=f.x-e.x,v=f.y-e.y,m=hypot(u,v);if(m<88&&m>5&&!e.k.mini){const w=(e.k.big?30:74)*dt/m;e.x+=u*w-v*w*.5;e.y+=v*w+u*w*.5}}if(f.t>f.n){f.n+=.25;area(f.x,f.y,44,(15+G.l.wind*7)*p,'wind',0)}break;
  case'echo':if(!f.d&&f.t>.42){f.d=1;area(f.x,f.y,f.r,f.dm,'arc',90);FX('ring',{x:f.x,y:f.y,r:f.r,life:.4,c:f.c});G.shake=max(G.shake,4);snd('slam0',.8,.85)}break;
@@ -545,7 +541,7 @@ function update(dt){
  for(let i=0;i<A.length;i++){const e=A[i];if(e.dead)continue;
   e.fl-=dt;if(e.act&&(e.act.t+=dt/e.act.l)>=1)e.act=null;const dx=G.x-e.x,dy=G.y-e.y,m=hypot(dx,dy)||1;
   if(e.burn>0){e.burn-=dt;e.hp-=dt*(3+G.l.fire*1.5)*pow();if(rnd()<dt*9)G.par.push({x:e.x+rnd(-5,5),y:e.y-rnd(e.k.h),vx:0,vy:-26,l:.4,c:pick(['#ff6a3d','#ffd45a'])});if(e.hp<=0){e.hp=.01;hit(e,1,'fire')}if(e.dead)continue}
-  e.x+=e.vx*dt;e.y+=e.vy*dt;const dr=Math.exp(-5*dt);e.vx*=dr;e.vy*=dr;if(e.nip>0&&(e.nipT-=dt)<=0)e.nip=0;if(e.cold>0)e.cold=max(e.nip?.25:0,e.cold-dt*.4);
+  e.x+=e.vx*dt;e.y+=e.vy*dt;const dr=Math.exp(-5*dt);e.vx*=dr;e.vy*=dr;if(e.cold>0)e.cold=max(0,e.cold-dt*.4);
   if(e.type=='king'){kingStep(e,dt);continue}
   if(e.pop>0&&(e.pop-=dt)<=0){e.pop=0;if(e.fr>0){shatter(e,e.k.big?1:1.6);if(e.dead)continue}}
   if(e.fr>0)e.fr-=dt;else if(abs(e.vx)+abs(e.vy)<70&&m>7){const tg=G.gol.length&&!e.k.mini?target(e,m):null,TX=tg?tg.x-e.x:dx,TY=tg?tg.y-e.y:dy,TM=tg?hypot(TX,TY)||1:m;let v=e.k.v*(1-min(1,e.cold)*.75),gx=TX/TM,gy=TY/TM;if(tg&&TM<e.k.r*.7+tg.K.r+3){v=0;tg.hp-=e.k.d*bite()*dt*(tg.K.r>20?.8:1.1);if(rnd()<dt*3){tg.fl=.06;burst((tg.x+e.x)/2,tg.y-10,'#c8b48a',2,40)}}e.at-=dt;
@@ -595,7 +591,7 @@ function mini(e,dt,dx,dy,m,gx,gy){const rage=e.hp<e.mhp*.4,cd=rage?.62:1;let v=e
    else{e.more=rage?3:2;e.wind=.7;e.act={t:0,l:1};e.gx=gx;e.gy=gy}}
  return[v,gx,gy]}
 function startBoss(){for(const m of G.gem){if(m.chest)G.gold+=40*G.gm;else{G.xp+=m.v||0;if(m.coin)G.gold+=m.coin*G.gm;if(m.heart&&!D('bottle'))G.hp=min(G.mhp,G.hp+18)}}G.loot=null;G.barg=0;for(const e of G.en)if(e.k.mini&&!e.dead)G.gold+=20*G.gm;G.phase='boss';Object.assign(G,{x:0,y:0,cx:0,cy:-H*.16,en:[],fx:[],gem:[],corp:[],dec:[],blood:[],dead:[],par:[],shot:[],shd:[],gol:[],golT:.5,sig:null,sigT:1,in:false,dash:null,hp:min(G.mhp,G.hp+G.mhp*.35)});
- const e=spawn(0,'king');e.x=0;e.y=-H*.55;e.mhp=e.hp=8000*(G.endless?tough()/18:G.hm)*(D('book')?1.4:1);e.at=2.5;e.at2=5;G.boss=e;G.shake=10;if(G.endless)for(const q of['m','p'])if((G.land+1)%4)new Image().src=`land${(G.land+1)%4}${q}.png?v=29`;snd('roarking');$('boss').hidden=false;$('bld').hidden=true;$('bn').textContent=LANDS[G.land].boss;say(`${LANDS[G.land].boss} awaits you on the bridge!`,4)}
+ const e=spawn(0,'king');e.x=0;e.y=-H*.55;e.mhp=e.hp=8000*(G.endless?tough()/18:G.hm)*(D('book')?1.4:1);e.at=2.5;e.at2=5;G.boss=e;G.shake=10;if(G.endless)for(const q of['m','p'])if((G.land+1)%4)new Image().src=`land${(G.land+1)%4}${q}.png?v=30`;snd('roarking');$('boss').hidden=false;$('bld').hidden=true;$('bn').textContent=LANDS[G.land].boss;say(`${LANDS[G.land].boss} awaits you on the bridge!`,4)}
 /* endless: the bridge is down, and the road leads into the next land */
 function onward(){mode='travel';drop();G.leg++;SV.emb+=3*G.leg;G.emb+=3*G.leg;G.gold+=60*G.gm;save();const to=(G.land+1)%4;$('boss').hidden=true;$('trh').textContent=`${LANDS[G.land].boss} has fallen`;$('trt').textContent=`${G.leg} ${G.leg==1?'bridge':'bridges'} broken. The road leads to ${LANDS[to].n.replace('The','the')}.`;$('trav').hidden=false;snd('level');
  const go=()=>{G.land=landIn;G.gm=GMM(landIn,0);Object.assign(G,{phase:'field',boss:null,t0:G.t,el:G.t+60,sw:G.t+42,hexN:0,hex:null,x:0,y:0,cx:0,cy:0,en:[],fx:[],gem:[],corp:[],dec:[],blood:[],dead:[],par:[],shot:[],shd:[],gol:[],golT:.3,sig:null,sigT:1.5,in:false,dash:null,winT:0,loot:null,lootT:14,snare:0,sky:14,hp:min(G.mhp,G.hp+G.mhp*.5),inv:2});G.owed++;$('trav').hidden=true;$('hint').textContent='';$('bld').hidden=false;mode='play';pt=performance.now();say(LANDS[landIn].n,4)};
@@ -726,15 +722,18 @@ function draw(){LAMP0=LAMP;LAMP=[];
  for(const e of G.en){const x=X(e.x),y=Y(e.y)+(e.drop||0);if(!vis(x,y,60))continue;list.push([e.type=='king'?e.y-6:e.y,()=>{let[c,fl]=mobClip(e.type,e.type=='king'?2:e.dir),n=floor((e.fr>0?e.ph:t*e.k.fps/8+e.ph)*8)%c.length;
    if(e.act&&e.type!='king'){const[c2,f2]=cl3(e.dir);c=clip(e.type+'/smash/'+c2);fl=f2;n=min(7,floor(e.act.t*8))}
    if(e.type=='king'&&e.sm>0){c=clip(LANDS[landIn].king+'/smash');n=min(7,floor((1.05-e.sm)*7.6))}
-   if(!e.drop)shad(x,y+1,e.k.w*1.35);const fy=(e.k.fly?6-sin(t*5+e.ph)*2:0)+(e.z||0);sp(c[n],x+(e.wind>0||e.cast?rnd(-.8,.8):0),y+1-fy,fl,IMG[c[n][0]+(e.fl>0||(e.type=='king'&&G.phase=='final'&&(t*5|0)%2)?'_hit':e.fr>0?'_ice':'')]);if(!e.k.mini&&e.type!='king'&&e.fr<=0&&e.fl<=0){const q=gloom(e.x,e.y)*.82;if(q>.02){g.globalAlpha=q;sp(c[n],x+(e.wind>0||e.cast?rnd(-.8,.8):0),y+1-fy,fl,IMG[c[n][0]+'_dark']);g.globalAlpha=1}}if(e.nip>0&&e.fr<=0)for(let i=0;i<e.nip;i++)R('#aeeaff',x-e.nip*1.5+i*3,y-e.k.h-4-fy,2,2)}]);
+   if(!e.drop)shad(x,y+1,e.k.w*1.35);const fy=(e.k.fly?6-sin(t*5+e.ph)*2:0)+(e.z||0);sp(c[n],x+(e.wind>0||e.cast?rnd(-.8,.8):0),y+1-fy,fl,IMG[c[n][0]+(e.fl>0||(e.type=='king'&&G.phase=='final'&&(t*5|0)%2)?'_hit':e.fr>0?'_ice':'')]);if(!e.k.mini&&e.type!='king'&&e.fr<=0&&e.fl<=0){const q=gloom(e.x,e.y)*.82;if(q>.02){g.globalAlpha=q;sp(c[n],x+(e.wind>0||e.cast?rnd(-.8,.8):0),y+1-fy,fl,IMG[c[n][0]+'_dark']);g.globalAlpha=1}}}]);
   if(e.type=='king'){const c=LANDS[landIn].fall;light(c,130,x,y-40);light(c,70,x,y-70)}}
  list.push([G.y,()=>drawWizard(X(G.x),Y(G.y),t)]);
+ if(own('ice')&&!G.fallen)for(const o of orbs()){light('#8fdcff',40,X(o.x),Y(o.y)-10,.7);list.push([o.y,()=>{const x=X(o.x),y=Y(o.y),f=SH.f.icb,w=round(t*7/(TAU/16))*(TAU/16),c=cos(w),z=sin(w);shad(x,y+1,14);
+  for(let i=1;i<5;i++){const q=o.w-i*.13*(o.x==o.x?1:1);R(i<3?'#cdf4ff':'#7fcdf0',X(G.x)+(x-X(G.x))*cos(q-o.w)-(y-Y(G.y))*sin(q-o.w)-1,Y(G.y)+(y-Y(G.y))*cos(q-o.w)+(x-X(G.x))*sin(q-o.w)-10,i<3?2:1,i<3?2:1)}
+  g.setTransform(c,z,-z,c,round(x*2),round(y*2)-20);g.drawImage(IMG.ice,f[1],f[2],f[3],f[4],-f[3]/2|0,-f[4]/2|0,f[3],f[4]);g.setTransform(2,0,0,2,0,0)}])}
  if(own('dark')&&!G.fallen)for(const q of G.shd){light(G.f.eclipse?'#ffc860':'#8f8af0',58,X(q.x),Y(q.y)-10,.8);list.push([q.y,()=>{const x=X(q.x),y=Y(q.y),[c,f]=cl3(q.d),cut=q.sl<.36,m=q.d>=3&&q.d<=5,a=cut?clip('shadow/slash/'+c):clip('shadow/'+D8[m?[0,0,0,1,0,7][q.d]:q.d]);shad(x,y+1,24);if(G.f.eclipse)lit('#ffb040',24,x,y-14);sp(a[cut?min(a.length-1,1+floor(q.sl*19)):q.m?floor(q.w*13)%a.length:3],x,y+1,cut?f:m,IMG.gol)}])}
  // lights gathered from effects before the light map is laid on
  const st=G.lv<4?0:G.lv<8?1:2,cr=SH.crystal[D8[G.dir??2]],cxx=X(G.x)+cr[0]/2,cyy=Y(G.y)+cr[1]/2;
  if(G.breath>.05)for(let i=1;i<4;i++)light('#ff9a40',50+i*14,X(G.x)+cos(G.ang)*breathR()*i/3,Y(G.y)-6+sin(G.ang)*breathR()*i/3,G.breath);
  const out=G.fallen?max(0,1-G.fallen.t/2.3):1;light('#ffe0b4',(field?178:150)*(.62+.38*out),X(G.x),Y(G.y)-4,1.15);if(out)light(ROB?ROBE[ROB][1]:st>1?'#ffe9b8':'#a8d8d0',70,X(G.x),Y(G.y)-10,.6*out);
- const FL={ball:['#ff8a3d',46],boom:['#ff9a4a',0,2.6],bolt:['#fff0a0',56],shards:['#7fe3ff',34],icicle:['#7fe3ff',16],meteor:['#ff8a3d',80],pillar:['#fff0b8',76],storm:['#ff8a3d',84],rider:['#7ff0d8',42],ring:['#ffffff',0,1.5],gust:['#a8f0c0',34]};
+ const FL={ball:['#ff8a3d',46],boom:['#ff9a4a',0,2.6],bolt:['#fff0a0',56],shards:['#7fe3ff',34],meteor:['#ff8a3d',80],pillar:['#fff0b8',76],storm:['#ff8a3d',84],rider:['#7ff0d8',42],ring:['#ffffff',0,1.5],gust:['#a8f0c0',34]};
  for(const f of G.fx){const L=FL[f.k];if(!L)continue;let x=X(f.x),y=Y(f.y);if(f.k=='bolt'){for(const p of f.p.slice(1))light(L[0],L[1],X(p[0]),Y(p[1]),.8);continue}if(f.k=='meteor'&&!f.d){const k=1-f.t/(f.life*.75);x+=k*70;y-=k*190}light(f.k=='ring'?f.c:L[0],L[1]||f.r*L[2],x,y,min(1,(f.life-f.t)*4))}
  for(const f of G.fx)if(f.k=='beam')for(let i=1;i<7;i++)light('#ffedb0',44,X(G.x)+cos(f.a)*i*34,Y(G.y-12)+sin(f.a)*i*34,.8);else if(f.k=='lane'&&f.t>1.05)for(let i=0;i<5;i++)light('#ff8a3d',80,X(f.x),i*H/4);
  if(LM.width!=W>>1||LM.height!=H>>1){LM=mk(W>>1,H>>1);lx=LM.getContext('2d')}
@@ -771,7 +770,7 @@ function draw(){LAMP0=LAMP;LAMP=[];
   case'cut':{const c=cos(f.a),z=sin(f.a),l=11*(1-q*.4);line('#d8d4ff',x-c*l,y-z*l,x+c*l,y+z*l,q<.5?1.5:1);break}
   case'spit':{const a=X(G.x),b=Y(G.y)-24,k=min(1,q*1.2);R('#c2cc4a',a+(x-a)*k-1.5,b+(y-b)*k-sin(k*Math.PI)*18-1.5,3,3);break}
   case'pus':for(let i=0;i<14;i++){const a=i*.9,d=f.r*q*(.5+(i%3)*.25);R(i%2?'#c2cc4a':'#7a8428',x+cos(a)*d-1,y-4+sin(a)*d*.7-sin(q*Math.PI)*9,2.5,2.5)}break;
-  case'icicle':{const a=atan2(f.vy,f.vx),c=cos(a),z=sin(a),n=f.sp?1.7:1;line('#4aa6dc',x-c*7*n,y-z*7*n,x+c*3*n,y+z*3*n,f.sp?2:1.5);line('#f2fdff',x-c*2*n,y-z*2*n,x+c*6*n,y+z*6*n,1);break}
+
   case'rush':{const d=dirOf(f.vx,f.vy),m=d>=3&&d<=5,a=clip('shadow/'+D8[m?[0,0,0,1,0,7][d]:d]);g.globalAlpha=min(1,(f.life-f.t)*4);sp(a[floor(t*16)%a.length],x,y+2,m,IMG.gol);g.globalAlpha=1;break}
   case'whirl':{const a=clip('torn');g.globalAlpha=min(.62,(f.life-f.t)*2,f.t*4);sp(a[floor(t*14)%a.length],x,y+3,false,IMG.whirl);g.globalAlpha=1;break}
   case'rider':{const a=clip('ride');lit('#58c9b0',18,x,y-10);g.globalAlpha=.9;sp(a[floor(t*14+abs(f.y))%a.length],x,y+2,f.vx<0);g.globalAlpha=1;break}
@@ -821,7 +820,7 @@ function size(){fit();const w=innerWidth,h=innerHeight;if(!w||!h)return;if(w<h){
 /* ---------- screens ---------- */
 const showBest=()=>{$('best').textContent=SV.k||SV.gold?`${floor(SV.gold)} gold, ${SV.emb} soul embers`:''};
 const ELN=k=>RUNE[k][0];
-const icon=ks=>{const c=mk(64,64),f=F(ks[0][0]=='@'?ks[0].slice(1):'ic'+(typeof ks[0]=='number'?ks[0]:ICN[ks[0]]));c.getContext('2d').drawImage(IMG.props,f[1],f[2],f[3],f[4],32+f[5],32+f[6],f[3],f[4]);return c};
+const icon=ks=>{const c=mk(64,64),f=F(ks[0][0]=='@'?ks[0].slice(1):'ic'+(typeof ks[0]=='number'?ks[0]:ICN[ks[0]]));c.getContext('2d').drawImage(IMG[f[0]],f[1],f[2],f[3],f[4],32+f[5],32+f[6],f[3],f[4]);return c};
 const el=(t,s,c)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;if(c)e.className=c;return e};
 /* an element has four ranks: 1 unlock, 2 path, 3 power, 4 mastery (stored as strength 1, 3, 4, 5) */
 const RK={0:0,1:1,3:2,4:3,5:4};
@@ -947,7 +946,7 @@ $('play').onclick=goTo('modes',modes);$('oth').onclick=goTo('modes',modes);$('ma
 const SLAMT={fire:'Sets everything it hits alight',bolt:'No change, unless you take Thunderhead: then it releases all your stored lightning',ice:'Shatters every frozen foe it reaches and, charged at least halfway, freezes the rest',wind:'You dash forward first, untouchable, and slam where you land',earth:'Your golem leaps to you and shakes the ground. Fully charged, it also raises a fallen golem at once',light:'No change',gore:'Tears blood from every foe it hits',dark:'Your warriors slam at the same moment, wherever they stand',bane:'All the plague left in the sick foes it hits strikes at once'};
 const WRATHT={fire:'Meteors rain down and your heat jumps to full',bolt:'A storm strikes foes all around you',ice:'Freezes everything on the screen for four seconds',wind:'Hurls the whole horde away from you',earth:'Three more golems rise for nine seconds, and all of them heal',light:'Pillars of light fall on your foes and you heal a third of your health',gore:'Drinks from every foe on the screen and fills half your health',dark:'Night falls: six more warriors charge through the horde',bane:'Every foe on the screen falls sick, three times over'};
 /* ---------- the guide: everything the game does not say out loud. Also open during a run ---------- */
-const GPIC={},sheet=n=>IMG[n]?Promise.resolve(IMG[n]):GPIC[n]||=new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>{delete GPIC[n];no()};i.src=n+'.png?v=29'});
+const GPIC={},sheet=n=>IMG[n]?Promise.resolve(IMG[n]):GPIC[n]||=new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>{delete GPIC[n];no()};i.src=n+'.png?v=30'});
 const mobPic=k=>{const c=mk(64,64),f=F(k),z=min(1,60/max(f[3],f[4]));sheet(f[0]=='mobs'?'mobs0':f[0]).then(i=>c.getContext('2d').drawImage(i,f[1],f[2],f[3],f[4],(64-f[3]*z)/2,(64-f[4]*z)/2,f[3]*z,f[4]*z)).catch(()=>{});return c};
 const FOES=[
 ['Husk','husk','Slow, but never alone'],['Hound','hound','As fast as you. Comes in packs'],['Brute','brute','Stops, then charges in a straight line. Step aside'],['Shaman','shaman','Keeps away and throws green orbs. They are slow, so walk around them'],['Wraith','wraith','Floats and hits hard. Light hurts it twice as much'],
@@ -1023,8 +1022,9 @@ let pt=0,slow=0,LITE=false;function frame(n){const ms=n-pt||0;let dt=min(.066,ms
  if(!LITE&&mode=='play'&&ms<250){slow=ms>27?slow+ms:max(0,slow-ms*.5);if(slow>4000)LITE=true}
  try{if(mode!='title'){if(mode=='play'){if(dt>.034){dt/=2;update(dt)}if(mode=='play')update(dt)}else if(mode=='dying')dying(min(.033,dt));draw()}if(mode=='play')hud();hum()}finally{requestAnimationFrame(frame)}}
 size();fresh(false);showBest();fit();
-const load=n=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{IMG[n]=i;ok()};i.onerror=()=>no(n);i.src=n+'.png?v=29'});
-Promise.all(['wiz','mobs','dead','gol','props','tiles'].map(load)).then(()=>{IMG.mobs0=IMG.mobs;LAVA=A.lava;for(const n of['wiz','gol']){IMG[n+'_hit']=tint(IMG[n],'#ffffff',.42);IMG[n+'_ice']=tint(IMG[n],'#7fd8ff',.6)}IMG.dim=tint(IMG.props,'#0c0a12',.22);IMG.whirl=tint(IMG.props,'#b8d8c8',.75);IMG.dark=tint(IMG.props,'#08070d',.86);buildWorld();landIn=-1;return goLand(SV.land|0).catch(()=>{SV.land=0;return goLand(0)})}).then(()=>{nights();$('play').disabled=$('tow1').disabled=$('bk1').disabled=$('brd').disabled=$('artb').disabled=$('skb').disabled=false;$('play').textContent='Play';requestAnimationFrame(frame);dress();if(API&&SV.pid)askMe().catch(()=>{})}).catch(n=>{$('play').textContent='Could not load';$('best').textContent='A picture did not load. Reload the page to try again.'});
+const load=n=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{IMG[n]=i;ok()};i.onerror=()=>no(n);i.src=n+'.png?v=30'});
+Object.assign(SH.f,{icb:['ice',0,0,28,28,0,0],icc:['ice',40,0,64,64,-32,-32],icm:['ice',110,0,64,64,-32,-32]});
+Promise.all(['wiz','mobs','dead','gol','props','tiles','ice'].map(load)).then(()=>{IMG.mobs0=IMG.mobs;LAVA=A.lava;for(const n of['wiz','gol']){IMG[n+'_hit']=tint(IMG[n],'#ffffff',.42);IMG[n+'_ice']=tint(IMG[n],'#7fd8ff',.6)}IMG.dim=tint(IMG.props,'#0c0a12',.22);IMG.whirl=tint(IMG.props,'#b8d8c8',.75);IMG.dark=tint(IMG.props,'#08070d',.86);buildWorld();landIn=-1;return goLand(SV.land|0).catch(()=>{SV.land=0;return goLand(0)})}).then(()=>{nights();$('play').disabled=$('tow1').disabled=$('bk1').disabled=$('brd').disabled=$('artb').disabled=$('skb').disabled=false;$('play').textContent='Play';requestAnimationFrame(frame);dress();if(API&&SV.pid)askMe().catch(()=>{})}).catch(n=>{$('play').textContent='Could not load';$('best').textContent='A picture did not load. Reload the page to try again.'});
 self.staffbearer={get lite(){return LITE},set lite(v){LITE=v},draw(){draw()},get G(){return G},get DAY(){return DAY},get ENDL(){return ENDL},endless(k){SV.s=k;ENDL=true;start()},onward,offer,DEAL,strike,unhex,openHex,bargain,get mode(){return mode},start(k){SV.s=k;ENDL=false;start()},spawn,step(n){for(let i=0;i<n&&mode=='play';i++)update(.033)},input};
 }
 </script></body></html>
